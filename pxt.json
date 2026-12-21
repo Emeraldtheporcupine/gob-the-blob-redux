@@ -1,0 +1,50 @@
+{
+    "name": "gob the blob",
+    "description": "",
+    "dependencies": {
+        "device": "*",
+        "arcade-character-animations": "github:microsoft/arcade-character-animations#v0.1.0",
+        "Extra Effects": "github:alexszeto/extra-effects#v3.1.0",
+        "arcade-sprite-util": "github:jwunderl/arcade-sprite-util#v0.6.0",
+        "Timers": "github:microsoft/arcade-timers#v1.1.0"
+    },
+    "files": [
+        "main.blocks",
+        "main.ts",
+        "README.md",
+        "assets.json",
+        "tilemap.g.jres",
+        "tilemap.g.ts",
+        "images.g.jres",
+        "images.g.ts"
+    ],
+    "testFiles": [
+        "test.ts"
+    ],
+    "targetVersions": {
+        "target": "4.1.34",
+        "targetId": "arcade"
+    },
+    "supportedTargets": [
+        "arcade"
+    ],
+    "preferredEditor": "blocksprj",
+    "palette": [
+        "#000000",
+        "#250052",
+        "#3C0481",
+        "#6223AF",
+        "#A26CE5",
+        "#700000",
+        "#B82828",
+        "#EE5858",
+        "#FFEF3D",
+        "#EBD700",
+        "#3D9463",
+        "#64DF62",
+        "#B0F2B1",
+        "#000000",
+        "#000000",
+        "#000000"
+    ]
+}
