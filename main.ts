@@ -22,7 +22,7 @@ function spawnItems (currentSectionIndex: number, secret: boolean) {
     }
     destroyAllKinds()
     for (let index = 0; index <= tempItemsArray[currentSectionIndex][0].length - 1; index++) {
-        if (tempItemsArray[currentSectionIndex][0][index]) {
+        if (tempItemsArray[currentSectionIndex][0][index] && tempItemsArray[currentSectionIndex][0][index].length > 0) {
             blob = sprites.create(assets.image`playerStandImg`, SpriteKind.Food)
             animation.runImageAnimation(
             blob,
@@ -34,7 +34,7 @@ function spawnItems (currentSectionIndex: number, secret: boolean) {
         }
     }
     for (let index2 = 0; index2 <= tempItemsArray[currentSectionIndex][1].length - 1; index2++) {
-        if (tempItemsArray[currentSectionIndex][1][index2]) {
+        if (tempItemsArray[currentSectionIndex][1][index2] && tempItemsArray[currentSectionIndex][1][index2].length > 0) {
             coin = sprites.create(assets.image`playerStandImg`, SpriteKind.secretCoin)
             animation.runImageAnimation(
             coin,
@@ -60,17 +60,20 @@ function loadTilemap (placeOfCollision: number, column: boolean, secret: boolean
         tiles.placeOnTile(playerHitbox, tiles.getTileLocation(10, 9))
         secretLevel = true
         spawnItems(currentTilemapIndex, true)
+        console.log(JSON.stringify(tempItemsArray))
     } else if (currentTilemapIndex == 0 && (placeOfCollision == 11 && (column && secret))) {
         tiles.setCurrentTilemap(normalMaps[currentTilemapIndex])
         tiles.placeOnTile(playerHitbox, tiles.getTileLocation(1, 25))
         secretLevel = false
         spawnItems(currentTilemapIndex, false)
+        console.log(JSON.stringify(tempItemsArray))
     } else if (currentTilemapIndex == 0 && (placeOfCollision == 23 && column)) {
         tiles.setCurrentTilemap(normalMaps[1])
-        tiles.placeOnTile(playerHitbox, tiles.getTileLocation(2, 25))
+        tiles.placeOnTile(playerHitbox, tiles.getTileLocation(1, 8))
         currentTilemapIndex = 1
         secretLevel = false
         spawnItems(currentTilemapIndex, false)
+        console.log(JSON.stringify(tempItemsArray))
     } else {
     	
     }
@@ -143,6 +146,11 @@ function playeranim () {
     characterAnimations.rule(Predicate.MovingDown, Predicate.FacingLeft)
     )
 }
+sprites.onOverlap(SpriteKind.Player, SpriteKind.secretCoin, function (sprite, otherSprite) {
+    sprites.destroy(otherSprite)
+    music.play(music.melodyPlayable(music.baDing), music.PlaybackMode.InBackground)
+    extraEffects.createSpreadEffectOnAnchor(otherSprite, extraEffects.createSingleColorSpreadEffectData(8, ExtraEffectPresetShape.Spark), 100)
+})
 function destroyAllKinds () {
     sprites.destroyAllSpritesOfKind(SpriteKind.Food)
     sprites.destroyAllSpritesOfKind(SpriteKind.secretCoin)
@@ -151,11 +159,15 @@ function destroyAllKinds () {
 sprites.onOverlap(SpriteKind.Player, SpriteKind.Food, function (sprite, otherSprite) {
     sprites.destroy(otherSprite)
     timer.after(50, function () {
+        tempItemsArray = itemsPerSection
+        if (levelSecret) {
+            tempItemsArray = itemsPerSecret
+        }
         for (let itemTypeGroupingsIndex = 0; itemTypeGroupingsIndex <= tempItemsArray[currentTilemapIndex].length - 1; itemTypeGroupingsIndex++) {
-            for (let itemCoordinates of tempItemsArray[currentTilemapIndex][currentTilemapIndex]) {
-                if (otherSprite.tilemapLocation().column == itemCoordinates[0] && otherSprite.tilemapLocation().row == itemCoordinates[1]) {
-                    tempItemsArray[currentTilemapIndex][currentTilemapIndex] = []
-                    extraEffects.createSpreadEffectOnAnchor(otherSprite, extraEffects.createSingleColorSpreadEffectData(4, ExtraEffectPresetShape.Explosion), 50, 75 + currentSize ** 2)
+            for (let itemCoordinatesIndex = 0; itemCoordinatesIndex <= tempItemsArray[currentTilemapIndex][0].length - 1; itemCoordinatesIndex++) {
+                if (otherSprite.tilemapLocation().column == tempItemsArray[currentTilemapIndex][0][currentTilemapIndex][0] && otherSprite.tilemapLocation().row == tempItemsArray[currentTilemapIndex][0][currentTilemapIndex][1]) {
+                    tempItemsArray[currentTilemapIndex][0][currentTilemapIndex] = []
+                    extraEffects.createSpreadEffectOnAnchor(sprite, extraEffects.createSingleColorSpreadEffectData(4, ExtraEffectPresetShape.Explosion), 50, 75 + currentSize ** 2)
                     currentSize += 0.5
                 }
             }
@@ -171,7 +183,6 @@ let tempRRRR: Image[] = []
 let levelSecret = false
 let coin: Sprite = null
 let blob: Sprite = null
-let tempItemsArray: number[][][][] = []
 let mySprite: Sprite = null
 let playerHitbox: Sprite = null
 let currentSize = 0
@@ -181,13 +192,14 @@ let secretMaps: tiles.TileMapData[] = []
 let normalMaps: tiles.TileMapData[] = []
 let secretLevel = false
 let currentTilemapIndex = 0
+let tempItemsArray: number[][][][] = []
 currentTilemapIndex = 0
 namespace userconfig {
     export const ARCADE_SCREEN_WIDTH = 180
     export const ARCADE_SCREEN_HEIGHT = 180
 }
 secretLevel = false
-normalMaps = [tilemap`nor1`, tilemap`nor1`]
+normalMaps = [tilemap`nor1`, tilemap`level`]
 secretMaps = [tilemap`sec1`]
 itemsPerSection = []
 itemsPerSecret = []
@@ -205,7 +217,9 @@ mySprite.sx = 1
 mySprite.sy = 1
 playeranim()
 spawnItems(currentTilemapIndex, false)
+music.play(music.createSong(assets.song`level1Song`), music.PlaybackMode.LoopingInBackground)
 game.stats = true
+console.log(JSON.stringify(tempItemsArray))
 game.onUpdate(function () {
     mySprite.setPosition(playerHitbox.x, playerHitbox.y)
     mySprite.sy = Math.abs(playerHitbox.vy * (currentSize * 0.0056)) + currentSize
