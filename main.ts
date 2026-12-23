@@ -19,6 +19,11 @@ function spawnItems (currentSectionIndex: number, secret: boolean) {
             tempItemsArray[currentSectionIndex][1].push([value2.column, value2.row])
             tiles.setTileAt(value2, assets.tile`transparency16`)
         }
+        tempItemsArray[currentSectionIndex][2] = []
+        for (let value3 of tiles.getTilesByType(assets.tile`myTile6`)) {
+            tempItemsArray[currentSectionIndex][2].push([value3.column, value3.row])
+            tiles.setTileAt(value3, assets.tile`myTile5`)
+        }
     }
     destroyAllKinds()
     for (let index = 0; index <= tempItemsArray[currentSectionIndex][0].length - 1; index++) {
@@ -43,6 +48,18 @@ function spawnItems (currentSectionIndex: number, secret: boolean) {
             true
             )
             tiles.placeOnTile(coin, tiles.getTileLocation(tempItemsArray[currentSectionIndex][1][index2][0], tempItemsArray[currentSectionIndex][1][index2][1]))
+        }
+    }
+    for (let index2 = 0; index2 <= tempItemsArray[currentSectionIndex][2].length - 1; index2++) {
+        if (tempItemsArray[currentSectionIndex][2][index2] && tempItemsArray[currentSectionIndex][2][index2].length > 0) {
+            groundAngle = sprites.create(assets.image`playerStandImg`, SpriteKind.Enemy)
+            animation.runImageAnimation(
+            groundAngle,
+            assets.animation`enemyGround`,
+            150,
+            true
+            )
+            tiles.placeOnTile(groundAngle, tiles.getTileLocation(tempItemsArray[currentSectionIndex][2][index2][0], tempItemsArray[currentSectionIndex][2][index2][1]))
         }
     }
     levelSecret = secret
@@ -192,6 +209,7 @@ let tempRRRR: Image[] = []
 let itemType: number[][] = []
 let tempCurrentSection: number[][][] = []
 let levelSecret = false
+let groundAngle: Sprite = null
 let coin: Sprite = null
 let blob: Sprite = null
 let mySprite: Sprite = null
