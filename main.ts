@@ -74,6 +74,30 @@ scene.onHitWall(SpriteKind.Player, function (sprite, location) {
         loadTilemap(sprite.tilemapLocation().row, false, secretLevel)
     }
 })
+controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
+    if (currentSize > 1) {
+        blobShot = sprites.createProjectileFromSprite(assets.image`playerStandImg`, playerHitbox, direction * 250, 0)
+        if (blobShot.vx > 0) {
+            animation.runImageAnimation(
+            blobShot,
+            assets.animation`blobShot`,
+            100,
+            true
+            )
+        } else {
+            animation.runImageAnimation(
+            blobShot,
+            createLeftAnim(assets.animation`blobShot`),
+            100,
+            true
+            )
+        }
+        blobShot.setFlag(SpriteFlag.AutoDestroy, false)
+        blobShot.setFlag(SpriteFlag.DestroyOnWall, true)
+        extraEffects.createSpreadEffectOnAnchor(blobShot, extraEffects.createSingleColorSpreadEffectData(4, ExtraEffectPresetShape.Spark), 200)
+        currentSize += -0.5
+    }
+})
 function destroyCurrentArray_for_Item (mySprite: Sprite) {
     tempItemsArray = itemsPerSection
     if (levelSecret) {
@@ -199,6 +223,13 @@ function playeranim () {
     characterAnimations.rule(Predicate.MovingDown, Predicate.FacingLeft)
     )
 }
+scene.onOverlapTile(SpriteKind.Projectile, assets.tile`myTile7`, function (sprite, location) {
+    tiles.setTileAt(location, assets.tile`transparency16`)
+    tiles.setWallAt(tiles.getTileLocation(location.column + 1, location.row), false)
+    tiles.setTileAt(tiles.getTileLocation(location.column + 1, location.row), assets.tile`myTile8`)
+    tiles.setWallAt(tiles.getTileLocation(location.column + 1, location.row - 1), false)
+    tiles.setTileAt(tiles.getTileLocation(location.column + 1, location.row - 1), assets.tile`myTile8`)
+})
 sprites.onOverlap(SpriteKind.Player, SpriteKind.secretCoin, function (sprite, otherSprite) {
     sprites.destroy(otherSprite)
     music.play(music.melodyPlayable(music.baDing), music.PlaybackMode.InBackground)
@@ -218,6 +249,9 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Food, function (sprite, otherSpr
         destroyCurrentArray_for_Item(otherSprite)
     }
 })
+sprites.onDestroyed(SpriteKind.Projectile, function (sprite) {
+    extraEffects.createSpreadEffectOnAnchor(sprite, extraEffects.createSingleColorSpreadEffectData(4, ExtraEffectPresetShape.Explosion), 100)
+})
 let leftFall: Image[] = []
 let leftJump: Image[] = []
 let leftWalk: Image[] = []
@@ -226,6 +260,8 @@ let image2: Image = null
 let tempRRRR: Image[] = []
 let itemType: number[][] = []
 let tempCurrentSection: number[][][] = []
+let direction = 0
+let blobShot: Sprite = null
 let levelSecret = false
 let groundAngle: Sprite = null
 let coin: Sprite = null
@@ -271,6 +307,11 @@ game.onUpdate(function () {
     mySprite.sy = Math.abs(playerHitbox.vy * (currentSize * 0.0056)) + currentSize
     mySprite.sx = currentSize
     playerHitbox.scale = currentSize
+    if (controller.right.isPressed()) {
+        direction = 1
+    } else if (controller.left.isPressed()) {
+        direction = -1
+    }
     for (let buggerBehaviour of sprites.allOfKind(SpriteKind.Enemy)) {
         if ((!(tiles.tileAtLocationIsWall(tiles.getTileLocation(buggerBehaviour.tilemapLocation().column - 1, buggerBehaviour.tilemapLocation().row + 1))) || tiles.tileAtLocationIsWall(tiles.getTileLocation(buggerBehaviour.tilemapLocation().column - 1, buggerBehaviour.tilemapLocation().row))) && sprites.readDataNumber(buggerBehaviour, "direction") == -1) {
             groundAngle.vx = 20
