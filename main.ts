@@ -61,10 +61,14 @@ function spawnItems (currentSectionIndex: number, secret: boolean) {
         }
     }
     levelSecret = secret
-    if (currentTilemapIndex >= 0) {
+    if (currentTilemapIndex <= 1) {
         color.setColor(7, color.parseColorString("#00A7B3"))
         color.setColor(6, color.parseColorString("#184581"))
         color.setColor(5, color.parseColorString("#2B006B"))
+    } else if (currentTilemapIndex >= 2) {
+        color.setColor(7, color.parseColorString("#508b96"))
+        color.setColor(6, color.parseColorString("#42688f"))
+        color.setColor(5, color.parseColorString("#294875"))
     }
 }
 scene.onHitWall(SpriteKind.Player, function (sprite, location) {
@@ -77,6 +81,7 @@ scene.onHitWall(SpriteKind.Player, function (sprite, location) {
 controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
     if (currentSize > 1) {
         blobShot = sprites.createProjectileFromSprite(assets.image`playerStandImg`, playerHitbox, direction * 250, 0)
+        music.play(music.createSoundEffect(WaveShape.Square, 697, 1, 255, 0, 300, SoundExpressionEffect.Vibrato, InterpolationCurve.Logarithmic), music.PlaybackMode.InBackground)
         if (blobShot.vx > 0) {
             animation.runImageAnimation(
             blobShot,
@@ -116,25 +121,40 @@ function destroyCurrentArray_for_Item (mySprite: Sprite) {
     }
 }
 function loadTilemap (placeOfCollision: number, column: boolean, secret: boolean) {
-    if (currentTilemapIndex == 0 && (placeOfCollision == 0 && column)) {
+    if (currentTilemapIndex == 0 && (placeOfCollision == 0 && (column && !(secret)))) {
         tiles.setCurrentTilemap(secretMaps[currentTilemapIndex])
         tiles.placeOnTile(playerHitbox, tiles.getTileLocation(10, 9))
         secretLevel = true
         spawnItems(currentTilemapIndex, true)
-        console.log(JSON.stringify(tempItemsArray))
     } else if (currentTilemapIndex == 0 && (placeOfCollision == 11 && (column && secret))) {
         tiles.setCurrentTilemap(normalMaps[currentTilemapIndex])
         tiles.placeOnTile(playerHitbox, tiles.getTileLocation(1, 25))
         secretLevel = false
         spawnItems(currentTilemapIndex, false)
-        console.log(JSON.stringify(tempItemsArray))
     } else if (currentTilemapIndex == 0 && (placeOfCollision == 23 && column)) {
         tiles.setCurrentTilemap(normalMaps[1])
         tiles.placeOnTile(playerHitbox, tiles.getTileLocation(1, 8))
         currentTilemapIndex = 1
         secretLevel = false
         spawnItems(currentTilemapIndex, false)
-        console.log(JSON.stringify(tempItemsArray))
+    } else if (currentTilemapIndex == 1 && (placeOfCollision == 0 && (column && !(secret)))) {
+        tiles.setCurrentTilemap(normalMaps[0])
+        tiles.placeOnTile(playerHitbox, tiles.getTileLocation(22, 23))
+        currentTilemapIndex = 0
+        secretLevel = false
+        spawnItems(currentTilemapIndex, false)
+    } else if (currentTilemapIndex == 1 && (placeOfCollision == 15 && (column && !(secret)))) {
+        tiles.setCurrentTilemap(normalMaps[2])
+        tiles.placeOnTile(playerHitbox, tiles.getTileLocation(1, 13))
+        currentTilemapIndex = 2
+        secretLevel = false
+        spawnItems(currentTilemapIndex, false)
+    } else if (currentTilemapIndex == 2 && (placeOfCollision == 0 && (column && !(secret)))) {
+        tiles.setCurrentTilemap(normalMaps[1])
+        tiles.placeOnTile(playerHitbox, tiles.getTileLocation(14, 45))
+        currentTilemapIndex = 1
+        secretLevel = false
+        spawnItems(currentTilemapIndex, false)
     } else {
     	
     }
@@ -225,6 +245,8 @@ function playeranim () {
 }
 scene.onOverlapTile(SpriteKind.Projectile, assets.tile`myTile7`, function (sprite, location) {
     tiles.setTileAt(location, assets.tile`transparency16`)
+    scene.cameraShake(2, 500)
+    music.play(music.createSoundEffect(WaveShape.Noise, 651, 0, 255, 0, 500, SoundExpressionEffect.Warble, InterpolationCurve.Linear), music.PlaybackMode.InBackground)
     tiles.setWallAt(tiles.getTileLocation(location.column + 1, location.row), false)
     tiles.setTileAt(tiles.getTileLocation(location.column + 1, location.row), assets.tile`myTile8`)
     tiles.setWallAt(tiles.getTileLocation(location.column + 1, location.row - 1), false)
@@ -282,8 +304,8 @@ namespace userconfig {
     export const ARCADE_SCREEN_HEIGHT = 180
 }
 secretLevel = false
-normalMaps = [tilemap`nor1`, tilemap`level`]
-secretMaps = [tilemap`sec1`]
+normalMaps = [tilemap`nor1`, tilemap`level`, tilemap`nor3`]
+secretMaps = [tilemap`sec1`, tilemap`sec2`, tilemap`level14`]
 itemsPerSection = []
 itemsPerSecret = []
 tiles.setCurrentTilemap(normalMaps[0])
