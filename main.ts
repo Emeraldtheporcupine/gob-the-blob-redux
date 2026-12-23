@@ -61,7 +61,11 @@ function spawnItems (currentSectionIndex: number, secret: boolean) {
         }
     }
     levelSecret = secret
-    console.log(JSON.stringify(tempItemsArray))
+    if (currentTilemapIndex >= 0) {
+        color.setColor(7, color.parseColorString("#00A7B3"))
+        color.setColor(6, color.parseColorString("#184581"))
+        color.setColor(5, color.parseColorString("#2B006B"))
+    }
 }
 scene.onHitWall(SpriteKind.Player, function (sprite, location) {
     if (sprite.isHittingTile(CollisionDirection.Left) || sprite.isHittingTile(CollisionDirection.Right)) {
@@ -256,8 +260,8 @@ playerHitbox.setFlag(SpriteFlag.Invisible, true)
 playerHitbox.ay = 400
 mySprite = sprites.create(assets.image`playerStandImg`, SpriteKind.art)
 mySprite.setFlag(SpriteFlag.GhostThroughWalls, true)
-mySprite.sx = 1
-mySprite.sy = 1
+mySprite.sx = currentSize
+mySprite.sy = currentSize
 playeranim()
 spawnItems(currentTilemapIndex, false)
 music.play(music.createSong(assets.song`level1Song`), music.PlaybackMode.LoopingInBackground)
