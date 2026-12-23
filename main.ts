@@ -53,13 +53,11 @@ function spawnItems (currentSectionIndex: number, secret: boolean) {
     for (let index2 = 0; index2 <= tempItemsArray[currentSectionIndex][2].length - 1; index2++) {
         if (tempItemsArray[currentSectionIndex][2][index2] && tempItemsArray[currentSectionIndex][2][index2].length > 0) {
             groundAngle = sprites.create(assets.image`playerStandImg`, SpriteKind.Enemy)
-            animation.runImageAnimation(
-            groundAngle,
-            assets.animation`enemyGround`,
-            150,
-            true
-            )
+            groundAngle.vx = -20
+            sprites.setDataNumber(groundAngle, "direction", -1)
+            sprites.setDataString(groundAngle, "enemyType", "groundCrawler")
             tiles.placeOnTile(groundAngle, tiles.getTileLocation(tempItemsArray[currentSectionIndex][2][index2][0], tempItemsArray[currentSectionIndex][2][index2][1]))
+            animateEnemies(groundAngle)
         }
     }
     levelSecret = secret
@@ -111,6 +109,22 @@ function loadTilemap (placeOfCollision: number, column: boolean, secret: boolean
         console.log(JSON.stringify(tempItemsArray))
     } else {
     	
+    }
+}
+function animateEnemies (mySprite: Sprite) {
+    if (sprites.readDataString(mySprite, "enemyType") == "groundCrawler") {
+        characterAnimations.loopFrames(
+        mySprite,
+        assets.animation`enemyGround`,
+        150,
+        characterAnimations.rule(Predicate.MovingLeft)
+        )
+        characterAnimations.loopFrames(
+        mySprite,
+        createLeftAnim(assets.animation`enemyGround`),
+        150,
+        characterAnimations.rule(Predicate.MovingRight)
+        )
     }
 }
 controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
@@ -253,4 +267,13 @@ game.onUpdate(function () {
     mySprite.sy = Math.abs(playerHitbox.vy * (currentSize * 0.0056)) + currentSize
     mySprite.sx = currentSize
     playerHitbox.scale = currentSize
+    for (let buggerBehaviour of sprites.allOfKind(SpriteKind.Enemy)) {
+        if ((!(tiles.tileAtLocationIsWall(tiles.getTileLocation(buggerBehaviour.tilemapLocation().column - 1, buggerBehaviour.tilemapLocation().row + 1))) || tiles.tileAtLocationIsWall(tiles.getTileLocation(buggerBehaviour.tilemapLocation().column - 1, buggerBehaviour.tilemapLocation().row))) && sprites.readDataNumber(buggerBehaviour, "direction") == -1) {
+            groundAngle.vx = 20
+            sprites.setDataNumber(buggerBehaviour, "direction", 1)
+        } else if ((!(tiles.tileAtLocationIsWall(tiles.getTileLocation(buggerBehaviour.tilemapLocation().column + 1, buggerBehaviour.tilemapLocation().row + 1))) || tiles.tileAtLocationIsWall(tiles.getTileLocation(buggerBehaviour.tilemapLocation().column + 1, buggerBehaviour.tilemapLocation().row))) && sprites.readDataNumber(buggerBehaviour, "direction") == 1) {
+            groundAngle.vx = -20
+            sprites.setDataNumber(buggerBehaviour, "direction", -1)
+        }
+    }
 })
