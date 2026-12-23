@@ -46,6 +46,7 @@ function spawnItems (currentSectionIndex: number, secret: boolean) {
         }
     }
     levelSecret = secret
+    console.log(JSON.stringify(tempItemsArray))
 }
 scene.onHitWall(SpriteKind.Player, function (sprite, location) {
     if (sprite.isHittingTile(CollisionDirection.Left) || sprite.isHittingTile(CollisionDirection.Right)) {
@@ -54,6 +55,23 @@ scene.onHitWall(SpriteKind.Player, function (sprite, location) {
         loadTilemap(sprite.tilemapLocation().row, false, secretLevel)
     }
 })
+function destroyCurrentArray_for_Item (mySprite: Sprite) {
+    tempItemsArray = itemsPerSection
+    if (levelSecret) {
+        tempItemsArray = itemsPerSecret
+    }
+    tempCurrentSection = tempItemsArray[currentTilemapIndex]
+    for (let itemTypeIndex = 0; itemTypeIndex <= tempItemsArray[currentTilemapIndex].length - 1; itemTypeIndex++) {
+        itemType = tempItemsArray[currentTilemapIndex][itemTypeIndex]
+        for (let itemCoordinatesIndex = 0; itemCoordinatesIndex <= tempItemsArray[currentTilemapIndex][itemTypeIndex].length - 1; itemCoordinatesIndex++) {
+            console.log(`ItemTypeIndex ${itemTypeIndex} : Loc: ${JSON.stringify(tempItemsArray[currentTilemapIndex][itemTypeIndex][itemCoordinatesIndex])}`)
+            if (mySprite.tilemapLocation().column == tempItemsArray[currentTilemapIndex][itemTypeIndex][itemCoordinatesIndex][0] && mySprite.tilemapLocation().row == tempItemsArray[currentTilemapIndex][itemTypeIndex][itemCoordinatesIndex][1]) {
+                tempItemsArray[currentTilemapIndex][itemTypeIndex][itemCoordinatesIndex] = []
+                console.log(`ItemTypeIndex ${itemTypeIndex} : Loc: ${JSON.stringify(tempItemsArray[currentTilemapIndex][itemTypeIndex][itemCoordinatesIndex])}`)
+            }
+        }
+    }
+}
 function loadTilemap (placeOfCollision: number, column: boolean, secret: boolean) {
     if (currentTilemapIndex == 0 && (placeOfCollision == 0 && column)) {
         tiles.setCurrentTilemap(secretMaps[currentTilemapIndex])
@@ -150,6 +168,7 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.secretCoin, function (sprite, ot
     sprites.destroy(otherSprite)
     music.play(music.melodyPlayable(music.baDing), music.PlaybackMode.InBackground)
     extraEffects.createSpreadEffectOnAnchor(otherSprite, extraEffects.createSingleColorSpreadEffectData(8, ExtraEffectPresetShape.Spark), 100)
+    destroyCurrentArray_for_Item(otherSprite)
 })
 function destroyAllKinds () {
     sprites.destroyAllSpritesOfKind(SpriteKind.Food)
@@ -158,21 +177,11 @@ function destroyAllKinds () {
 }
 sprites.onOverlap(SpriteKind.Player, SpriteKind.Food, function (sprite, otherSprite) {
     sprites.destroy(otherSprite)
-    timer.after(50, function () {
-        tempItemsArray = itemsPerSection
-        if (levelSecret) {
-            tempItemsArray = itemsPerSecret
-        }
-        for (let itemTypeGroupingsIndex = 0; itemTypeGroupingsIndex <= tempItemsArray[currentTilemapIndex].length - 1; itemTypeGroupingsIndex++) {
-            for (let itemCoordinatesIndex = 0; itemCoordinatesIndex <= tempItemsArray[currentTilemapIndex][0].length - 1; itemCoordinatesIndex++) {
-                if (otherSprite.tilemapLocation().column == tempItemsArray[currentTilemapIndex][0][currentTilemapIndex][0] && otherSprite.tilemapLocation().row == tempItemsArray[currentTilemapIndex][0][currentTilemapIndex][1]) {
-                    tempItemsArray[currentTilemapIndex][0][currentTilemapIndex] = []
-                    extraEffects.createSpreadEffectOnAnchor(sprite, extraEffects.createSingleColorSpreadEffectData(4, ExtraEffectPresetShape.Explosion), 50, 75 + currentSize ** 2)
-                    currentSize += 0.5
-                }
-            }
-        }
-    })
+    if (currentSize < 2) {
+        extraEffects.createSpreadEffectOnAnchor(sprite, extraEffects.createSingleColorSpreadEffectData(4, ExtraEffectPresetShape.Explosion), 50, 75 + currentSize ** 2)
+        currentSize += 0.5
+        destroyCurrentArray_for_Item(otherSprite)
+    }
 })
 let leftFall: Image[] = []
 let leftJump: Image[] = []
@@ -180,6 +189,8 @@ let leftWalk: Image[] = []
 let leftFace: Image[] = []
 let image2: Image = null
 let tempRRRR: Image[] = []
+let itemType: number[][] = []
+let tempCurrentSection: number[][][] = []
 let levelSecret = false
 let coin: Sprite = null
 let blob: Sprite = null
@@ -191,8 +202,8 @@ let itemsPerSection: number[][][][] = []
 let secretMaps: tiles.TileMapData[] = []
 let normalMaps: tiles.TileMapData[] = []
 let secretLevel = false
-let currentTilemapIndex = 0
 let tempItemsArray: number[][][][] = []
+let currentTilemapIndex = 0
 currentTilemapIndex = 0
 namespace userconfig {
     export const ARCADE_SCREEN_WIDTH = 180
@@ -219,7 +230,6 @@ playeranim()
 spawnItems(currentTilemapIndex, false)
 music.play(music.createSong(assets.song`level1Song`), music.PlaybackMode.LoopingInBackground)
 game.stats = true
-console.log(JSON.stringify(tempItemsArray))
 game.onUpdate(function () {
     mySprite.setPosition(playerHitbox.x, playerHitbox.y)
     mySprite.sy = Math.abs(playerHitbox.vy * (currentSize * 0.0056)) + currentSize
